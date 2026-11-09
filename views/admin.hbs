@@ -1,0 +1,38 @@
+<!-- admin page, basically where we see all the feedback -->
+<h1>Student Feedback - Admin</h1>
+
+<p>All the feedback students submitted so far.</p>
+
+<!-- making a table so everything is easy to read -->
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Current Student</th>
+        <th>Comments</th>
+        <th>Department</th>
+    </tr>
+
+    <!-- going through each feedback saved in the database -->
+    {{#each feedback}}
+    <tr>
+        <td>{{this.name}}</td>
+        <td>{{this.email}}</td>
+
+        <!-- sqlite uses 1/0 but humans need yes/no lol -->
+        <td>
+            {{#if this.current_student}}
+                Yes
+            {{else}}
+                No
+            {{/if}}
+        </td>
+
+        <!-- showing what the student actually said -->
+        <td>{{this.comments}}</td>
+
+        <!-- gemini will fill this part later -->
+        <td>{{this.department}}</td>
+    </tr>
+    {{/each}}
+</table>

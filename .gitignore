@@ -1,1 +1,15 @@
-node_modules
+# dependencies
+node_modules/
+
+# keeping my API keys out of github
+.env
+.env.*
+!.env.example
+
+# keeping student feedback on my mac
+feedback.sqlite
+feedback.sqlite-*
+*.sqlite-journal
+
+# mac files
+.DS_Store
