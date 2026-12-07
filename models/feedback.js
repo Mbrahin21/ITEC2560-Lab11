@@ -24,7 +24,15 @@ const Feedback = sequelize.define('Feedback', {
   // the actual feedback the student submitted
   comments: {
     type: DataTypes.TEXT,
-    allowNull: false
+    allowNull: false,
+    validate: {
+      // dont allow empty feedback
+      notEmpty: true
+    },
+    validate: {
+      // dont allow empty feedback
+      notEmpty: true
+    }
   },
 
   // gemini will figure out which department gets this

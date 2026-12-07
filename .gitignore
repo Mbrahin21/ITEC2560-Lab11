@@ -13,3 +13,7 @@ feedback.sqlite-*
 
 # mac files
 .DS_Store
+
+# testing files
+test_feedback.sqlite*
+coverage/

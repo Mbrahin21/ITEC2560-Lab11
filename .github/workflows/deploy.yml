@@ -1,0 +1,37 @@
+name: Test and Deploy Student Feedback
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: get the code
+        uses: actions/checkout@v4
+
+      - name: set up node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: install dependencies
+        run: npm ci
+
+      # make sure all tests pass before deploying
+      - name: run tests
+        run: npm test
+
+      # only package files tracked by git
+      - name: prepare deployment
+        run: git archive --format=zip --output=deploy.zip HEAD
+
+      - name: deploy to azure
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: itec2560-feedback-mosataf
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: deploy.zip
