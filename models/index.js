@@ -1,15 +1,23 @@
 const { Sequelize } = require('sequelize');
 const path = require('path');
+require('dotenv').config();
 
-// setting up sqlite so we can actually save the feedback
-const sequelize = new Sequelize({
-  dialect: 'sqlite',
-
-  // keeping the database file in our project folder
-  storage: path.join(__dirname, '..', 'feedback.sqlite'),
-
-  // no need for sql logs spamming the terminal
-  logging: false
-});
+// PostgreSQL in Azure, SQLite locally
+const sequelize = process.env.DATABASE_URL
+  ? new Sequelize(process.env.DATABASE_URL, {
+      dialect: 'postgres',
+      dialectOptions: {
+        ssl: {
+          require: true,
+          rejectUnauthorized: true
+        }
+      },
+      logging: console.log
+    })
+  : new Sequelize({
+      dialect: 'sqlite',
+      storage: path.join(__dirname, '..', 'feedback.sqlite'),
+      logging: console.log
+    });
 
 module.exports = sequelize;

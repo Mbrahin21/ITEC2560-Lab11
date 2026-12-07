@@ -2,65 +2,74 @@ const express = require('express')
 const router = express.Router()
 const Feedback = require('../models/feedback')
 
-// bringing gemini in so it can sort the feedback
+// Import Gemini for feedback categorization
 const categorizeFeedback = require('../services/gemini')
 
-// home page
+// Home page
 router.get('/', function(req, res, next) {
-    res.render('index', {title: 'Feedback app', author: 'Clara'})
+    res.render('index', {
+        title: 'Feedback app',
+        author: 'Mosataf Ahmed'
+    })
 })
 
-// showing the student feedback form
+// Display the student feedback form
 router.get('/feedback-form', function(req, res, next) {
     res.render('student_feedback_form')
 })
 
-// handling the feedback when someone submits it
+// Handle submitted student feedback
 router.post('/submit-feedback', async function(req, res, next) {
     const formData = req.body
 
     try {
-        // grabbing what the student submitted
+        // Extract submitted information
         const { name, email, comments } = formData
 
-        // turning yes/no into true/false so sqlite saves 1 or 0
+        // Convert yes/no into a boolean
         const current_student = formData['current-student'] === 'yes'
 
-        // asking gemini which department should handle this
-        const department = await categorizeFeedback(comments)
-
-        // saving the feedback with gemini's answer, finally lol
-        await Feedback.create({
+        // INSERT: Save feedback to the database first
+        const feedback = await Feedback.create({
             name: name || null,
             email: email || null,
             current_student,
             comments,
-            department
+            department: null
         })
 
-        // saved it, now show the thank you page
+        // UPDATE: Categorize feedback using Gemini
+        try {
+            const department = await categorizeFeedback(comments)
+            await feedback.update({ department })
+
+        } catch (error) {
+            // Preserve saved feedback if Gemini fails
+            console.error('Gemini categorization failed:', error.message)
+        }
+
+        // Display confirmation page
         return res.render('thank_you', { ...formData })
 
     } catch (error) {
-        // if gemini or sqlite breaks, dont pretend it worked
+        // Pass database errors to Express
         next(error)
     }
 })
 
-// admin page, all the feedback in one spot
+// Admin page
 router.get('/admin', async function(req, res, next) {
     try {
-        // pulling everything we saved in sqlite
+        // SELECT: Retrieve all feedback, newest first
         const feedback = await Feedback.findAll({
             order: [['createdAt', 'DESC']],
             raw: true
         })
 
-        // sending the data to the admin page
+        // Display feedback on the admin page
         res.render('admin', { feedback })
 
     } catch (error) {
-        // something broke, let express handle it
         next(error)
     }
 })

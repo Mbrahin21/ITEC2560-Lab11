@@ -31,7 +31,15 @@ app.use( function(err, req, res, next) {
 // Start server running 
 const port = process.env.PORT || 3000
 
-let server = app.listen(port, function() {
-    console.log('Express server running on port', port)
+// Create database tables before starting the server
+const sequelize = require('./models/index')
+
+sequelize.sync().then(() => {
+    app.listen(port, function() {
+        console.log('Express server running on port', port)
+    })
+}).catch(error => {
+    console.error('Database initialization failed:', error)
+    process.exit(1)
 })
 
